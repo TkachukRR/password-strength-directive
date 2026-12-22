@@ -3,34 +3,38 @@
   margin-top: 8px;
 }
 
-.statusbar {
+.strength-meter__bar {
   display: flex;
   gap: 4px;
+
+  &[data-strength='short'],
+  &[data-strength='weak'] {
+    --strength-color: #c62828;
+  }
+
+  // Amber instead of yellow: yellow had 1.07:1 contrast on white (WCAG 1.4.11 needs 3:1).
+  &[data-strength='medium'] {
+    --strength-color: #b7791f;
+  }
+
+  &[data-strength='strong'] {
+    --strength-color: #2e7d32;
+  }
 }
 
-.statusbar__item {
+.strength-meter__segment {
   flex: 1;
   height: 6px;
   border-radius: 3px;
   background-color: #8a8fa3;
   transition: background-color 250ms ease;
 
-  &--short,
-  &--easy {
-    background-color: #c62828;
-  }
-
-  // Amber instead of yellow: yellow had 1.07:1 contrast on white (WCAG 1.4.11 needs 3:1).
-  &--medium {
-    background-color: #b7791f;
-  }
-
-  &--strong {
-    background-color: #2e7d32;
+  &--filled {
+    background-color: var(--strength-color);
   }
 }
 
-.statusbar__label {
+.strength-meter__label {
   display: block;
   min-height: 1.5em;
   margin-top: 6px;

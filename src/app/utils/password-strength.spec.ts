@@ -3,10 +3,10 @@ import { ratePassword } from './password-strength';
 
 describe('ratePassword', () => {
   const cases: [string, PasswordStrength][] = [
-    ['correcthorse', PasswordStrength.easy],
-    ['мояфіалка', PasswordStrength.easy],
-    ['zażółćgęśl', PasswordStrength.easy],
-    ['82640973', PasswordStrength.easy],
+    ['correcthorse', PasswordStrength.weak],
+    ['мояфіалка', PasswordStrength.weak],
+    ['zażółćgęśl', PasswordStrength.weak],
+    ['82640973', PasswordStrength.weak],
     ['blue4827', PasswordStrength.medium],
     ['Їжак2024', PasswordStrength.medium],
     ['hello world', PasswordStrength.medium],
@@ -18,15 +18,15 @@ describe('ratePassword', () => {
     ['Їжак у тумані 2024', PasswordStrength.strong],
     ['my "pass" 42', PasswordStrength.strong],
     // Repeats and sequences.
-    ['aaaaaaaaaaA1!', PasswordStrength.easy],
-    ['abc12345!', PasswordStrength.easy],
-    ['87654321', PasswordStrength.easy],
-    ['абвгдежз1!', PasswordStrength.easy],
+    ['aaaaaaaaaaA1!', PasswordStrength.weak],
+    ['abc12345!', PasswordStrength.weak],
+    ['87654321', PasswordStrength.weak],
+    ['абвгдежз1!', PasswordStrength.weak],
     // Common words, also with lookalike characters.
-    ['Password2024!', PasswordStrength.easy],
-    ['P@ssw0rd!', PasswordStrength.easy],
-    ['Пароль2024!', PasswordStrength.easy],
-    ['1q2w3e4r5t', PasswordStrength.easy],
+    ['Password2024!', PasswordStrength.weak],
+    ['P@ssw0rd!', PasswordStrength.weak],
+    ['Пароль2024!', PasswordStrength.weak],
+    ['1q2w3e4r5t', PasswordStrength.weak],
     // A common word inside a long password does not spoil it.
     ['dragon-lamp-river-58', PasswordStrength.strong],
   ];

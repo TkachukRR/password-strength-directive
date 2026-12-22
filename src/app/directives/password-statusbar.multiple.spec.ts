@@ -22,7 +22,11 @@ describe('PasswordStatusbarDirective with several inputs on one page', () => {
     fixture.detectChanges();
   };
   const itemsOf = (id: string) =>
-    Array.from(root.querySelector(`#${id}`)!.parentElement!.querySelectorAll('.statusbar__item'));
+    Array.from(
+      root.querySelector(`#${id}`)!.parentElement!.querySelectorAll('.strength-meter__segment')
+    );
+
+  const isFilled = (item: Element) => item.classList.contains('strength-meter__segment--filled');
 
   beforeEach(() => {
     fixture = TestBed.configureTestingModule({
@@ -33,7 +37,7 @@ describe('PasswordStatusbarDirective with several inputs on one page', () => {
   });
 
   it('adds a separate status bar next to each input', () => {
-    expect(root.querySelectorAll('.statusbar').length).toBe(2);
+    expect(root.querySelectorAll('.strength-meter__bar').length).toBe(2);
     expect(itemsOf('first').length).toBe(3);
     expect(itemsOf('second').length).toBe(3);
   });
@@ -41,8 +45,8 @@ describe('PasswordStatusbarDirective with several inputs on one page', () => {
   it('updates only the bar of the input the user types in', () => {
     type('second', 'abc');
 
-    expect(itemsOf('second').every(i => i.classList.contains('statusbar__item--short'))).toBe(true);
-    expect(itemsOf('first').some(i => i.className.includes('--'))).toBe(false);
+    expect(itemsOf('second').every(isFilled)).toBe(true);
+    expect(itemsOf('first').some(isFilled)).toBe(false);
   });
 
   it('gives every input its own label id', () => {

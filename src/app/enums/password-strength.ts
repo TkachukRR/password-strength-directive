@@ -1,7 +1,7 @@
 export enum PasswordStrength {
   empty = 'empty',
   short = 'short',
-  easy = 'easy',
+  weak = 'weak',
   medium = 'medium',
   strong = 'strong',
 }

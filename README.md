@@ -17,8 +17,8 @@
   |---|---|
   | Empty | All segments grey |
   | Shorter than 8 characters | All segments red |
-  | Fewer than 8 characters left after repeats and sequences (`aaa`, `123`) or a common word (`P@ssw0rd!`) | 1 segment red (easy) |
-  | Only letters, only digits or only symbols | 1 segment red (easy) |
+  | Fewer than 8 characters left after repeats and sequences (`aaa`, `123`) or a common word (`P@ssw0rd!`) | 1 segment red (weak) |
+  | Only letters, only digits or only symbols | 1 segment red (weak) |
   | Any two of letters, digits, symbols | 2 segments amber (medium) |
   | Letters + digits + symbols, 8 to 11 characters | 2 segments amber (medium) |
   | Letters + digits + symbols, 12 characters or more | All 3 segments green (strong) |

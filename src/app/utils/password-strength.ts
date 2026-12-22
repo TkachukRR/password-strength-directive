@@ -84,7 +84,7 @@ export function ratePassword(password: string): PasswordRating {
 }
 
 const weak = (advice: string): PasswordRating => ({
-  strength: PasswordStrength.easy,
+  strength: PasswordStrength.weak,
   hint: `Weak: ${advice}`,
 });
 

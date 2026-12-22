@@ -1,13 +1,10 @@
-<div class="statusbar">
-  @for (modifier of segments(); track $index) {
-    <div [class]="'statusbar__item ' + modifier"></div>
+<div class="strength-meter__bar" [attr.data-strength]="rating().strength">
+  @for (segment of segments; track segment) {
+    <div
+      class="strength-meter__segment"
+      [class.strength-meter__segment--filled]="segment <= filledSegments()"
+    ></div>
   }
 </div>
 <!-- A polite live region, so screen readers announce the strength without the colours. -->
-<span
-  class="statusbar__label"
-  aria-live="polite"
-  [id]="labelId()"
-  [attr.data-status]="rating().strength"
-  >{{ rating().hint }}</span
->
+<span class="strength-meter__label" aria-live="polite" [id]="labelId()">{{ rating().hint }}</span>
