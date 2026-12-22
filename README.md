@@ -10,16 +10,20 @@
 
 - **Drop-in structural directive.** Put `*appPasswordStatusbar` on any `<input type="password">`. The directive adds the status bar after it, with its own styles, and removes it together with the input.
 - **Live strength check.** The bar follows typing. With `*appPasswordStatusbar="control"` it also follows `setValue` and `reset` of the form control.
-- **Strength in words.** A text under the bar says what the bar shows and what to add ("Too short: use at least 8 characters", "Weak: add digits or symbols", "Medium: add symbols", "Strong"); it names only the groups that are missing. It is a polite `aria-live` region linked to the input with `aria-describedby`, so screen readers announce it and the strength does not depend on colour alone.
+- **Strength in words.** A text under the bar says what the bar shows and what to add ("Too short: use at least 8 characters", "Weak: add digits or symbols", "Medium: add symbols", "Strong"); it names the reason for the rating. It is a polite `aria-live` region linked to the input with `aria-describedby`, so screen readers announce it and the strength does not depend on colour alone.
 - **Strength rules:**
 
   | Input | Status bar |
   |---|---|
   | Empty | All segments grey |
   | Shorter than 8 characters | All segments red |
+  | Fewer than 8 characters left after repeats and sequences (`aaa`, `123`) or a common word (`P@ssw0rd!`) | 1 segment red (easy) |
   | Only letters, only digits or only symbols | 1 segment red (easy) |
   | Any two of letters, digits, symbols | 2 segments amber (medium) |
-  | Letters + digits + symbols | All 3 segments green (strong) |
+  | Letters + digits + symbols, 8 to 11 characters | 2 segments amber (medium) |
+  | Letters + digits + symbols, 12 characters or more | All 3 segments green (strong) |
+
+  This is a hint for the user, not a security check: the list of common words is a short sample, and a server should still check passwords against leaked ones ([ADR 0005](docs/adr/0005-length-and-predictability.md)).
 
 - **Letters of any alphabet** count as letters (Latin, Ukrainian, Polish and others), and spaces count as symbols.
 - **Signals.** The password is a signal and the rating is `computed`; the directive passes it to a small meter component with `inputBinding`.
@@ -39,6 +43,7 @@ The directive was written in November 2023 on Angular 17. These problems were fo
 | Lighthouse accessibility 0.95 and SEO 0.90: no `main` landmark, no meta description. | Both added: accessibility, SEO, performance and best practices all 1.00; pa11y WCAG 2.2 AA passes with an empty and a typed password. |
 | The bar had styles only inside the demo component, and it ignored `setValue` and `reset` of the form control. | A meter component with its own styles and an optional control binding ([ADR 0004](docs/adr/0004-meter-component-and-control-binding.md)). |
 | The hint for `12345678` was "add digits or symbols". | The hint names only the missing groups. |
+| `abc12345!` and `P@ssw0rd!` were "Strong": only the character groups counted. | Strong needs 12 characters; repeats, sequences and common words do not count ([ADR 0005](docs/adr/0005-length-and-predictability.md)). |
 | Coverage counted only the files the tests imported, with an 80% gate. | Coverage over every file in `src/app`, 34 tests, 98.9% statements, 90% gate in CI. |
 
 ## Usage
@@ -105,6 +110,7 @@ src/app/
 - [0002 Take the input from the directive's own view](docs/adr/0002-input-from-own-view.md)
 - [0003 Show the strength in words, not only in colour](docs/adr/0003-strength-in-words.md)
 - [0004 A meter component, and an optional form control binding](docs/adr/0004-meter-component-and-control-binding.md)
+- [0005 Rate length and predictability, not only character groups](docs/adr/0005-length-and-predictability.md)
 
 ## License
 
