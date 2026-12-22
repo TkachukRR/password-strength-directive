@@ -80,7 +80,8 @@ export class PasswordStatusbarDirective implements OnInit {
   }
 
   private findPasswordInput(nodes: Node[]): HTMLInputElement | null {
-    const selector = 'input[type="password"]';
+    // Bindings have not run yet, so an input with a bound [type] ("show password") has no type here.
+    const selector = 'input[type="password"], input:not([type])';
     for (const node of nodes) {
       if (node instanceof HTMLElement) {
         const found = node.matches(selector) ? node : node.querySelector(selector);
