@@ -7,4 +7,10 @@ import { InputPasswordComponent } from './components/input-password/input-passwo
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss',
 })
-export class AppComponent {}
+export class AppComponent {
+  protected readonly usage = `<input
+  type="password"
+  [formControl]="password"
+  *appPasswordStatusbar="password"
+/>`;
+}

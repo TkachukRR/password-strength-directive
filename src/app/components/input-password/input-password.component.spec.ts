@@ -40,4 +40,24 @@ describe('InputPasswordComponent', () => {
     type(password);
     expect(coloured()).toBe(segments);
   });
+
+  it('rates the examples, shows them and clears the field', () => {
+    const { fixture, input } = setup();
+    const root: HTMLElement = fixture.nativeElement;
+    const click = (text: string) => {
+      [...root.querySelectorAll('button')].find(b => b.textContent?.trim() === text)!.click();
+      fixture.detectChanges();
+      return root.querySelector('.statusbar__label')?.textContent;
+    };
+
+    expect(click('P@ssw0rd!')).toContain('Weak');
+    expect(input.type).toBe('text');
+    expect(input.value).toBe('P@ssw0rd!');
+    expect(click('Їжак у тумані 2024')).toBe('Strong');
+
+    expect(click('Clear')).toBe('');
+    expect(input.type).toBe('password');
+    click('Show password');
+    expect(input.type).toBe('text');
+  });
 });

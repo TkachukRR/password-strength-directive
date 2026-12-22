@@ -1,23 +1,23 @@
 :host {
   display: block;
+  margin-top: 8px;
 }
 
 .statusbar {
-  padding: 2px;
-  height: 4px;
   display: flex;
-  gap: 2px;
+  gap: 4px;
 }
 
 .statusbar__item {
-  height: 100%;
-  width: 100%;
-  background-color: grey;
-  border-radius: 4px;
+  flex: 1;
+  height: 6px;
+  border-radius: 3px;
+  background-color: #8a8fa3;
+  transition: background-color 250ms ease;
 
   &--short,
   &--easy {
-    background-color: red;
+    background-color: #c62828;
   }
 
   // Amber instead of yellow: yellow had 1.07:1 contrast on white (WCAG 1.4.11 needs 3:1).
@@ -26,12 +26,13 @@
   }
 
   &--strong {
-    background-color: green;
+    background-color: #2e7d32;
   }
 }
 
 .statusbar__label {
   display: block;
-  min-height: 1.25em;
-  font-size: 0.875rem;
+  min-height: 1.5em;
+  margin-top: 6px;
+  font-size: 0.9375rem;
 }

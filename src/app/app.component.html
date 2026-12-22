@@ -1,5 +1,28 @@
-<main>
-  <h1>Password Strength Directive</h1>
-  <p>Type a password: the bar shows how strong it is, and the text under it says what to add.</p>
-  <app-input-password></app-input-password>
+<main class="page">
+  <header>
+    <h1 class="page__title">Password Strength Directive</h1>
+    <p class="page__lead">
+      <code>*appPasswordStatusbar</code> adds a strength bar to any Angular password input and says
+      in words what to improve.
+    </p>
+  </header>
+
+  <section class="card" aria-label="Demo">
+    <app-input-password></app-input-password>
+  </section>
+
+  <section class="card">
+    <h2 class="card__title">How to use it</h2>
+    <pre class="card__code" tabindex="0" role="region" aria-label="Usage example"><code>{{
+      usage
+    }}</code></pre>
+    <p>
+      Bind the form control to follow <code>setValue()</code> and <code>reset()</code>, or leave it
+      out to follow typing only.
+    </p>
+  </section>
+
+  <footer class="page__footer">
+    <a href="https://github.com/TkachukRR/password-strength-directive">Source code on GitHub</a>
+  </footer>
 </main>
