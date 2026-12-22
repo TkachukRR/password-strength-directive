@@ -5,7 +5,7 @@ import { PasswordRating } from '../../utils/password-strength';
 const FILLED_SEGMENTS: Record<PasswordStrength, number> = {
   [PasswordStrength.empty]: 0,
   [PasswordStrength.short]: 3,
-  [PasswordStrength.easy]: 1,
+  [PasswordStrength.weak]: 1,
   [PasswordStrength.medium]: 2,
   [PasswordStrength.strong]: 3,
 };
@@ -20,10 +20,6 @@ export class StrengthMeterComponent {
   readonly rating = input.required<PasswordRating>();
   readonly labelId = input.required<string>();
 
-  protected readonly segments = computed(() => {
-    const { strength } = this.rating();
-    return [0, 1, 2].map(index =>
-      index < FILLED_SEGMENTS[strength] ? `statusbar__item--${strength}` : ''
-    );
-  });
+  protected readonly segments = [1, 2, 3];
+  protected readonly filledSegments = computed(() => FILLED_SEGMENTS[this.rating().strength]);
 }

@@ -19,11 +19,13 @@ describe('PasswordStatusbarDirective', () => {
     fixture.detectChanges();
   }
 
-  function itemClasses(): string[] {
-    const items = Array.from(
-      fixture.nativeElement.querySelectorAll('.statusbar__item')
-    ) as HTMLElement[];
-    return items.map(item => item.className.replace(/^statusbar__item\b(?!--)/, '').trim());
+  /** The strength shown by the bar and how many of its segments are filled. */
+  function bar(): [string | undefined, number] {
+    const root: HTMLElement = fixture.nativeElement;
+    return [
+      root.querySelector<HTMLElement>('.strength-meter__bar')?.dataset['strength'],
+      root.querySelectorAll('.strength-meter__segment--filled').length,
+    ];
   }
 
   beforeEach(() => {
@@ -35,42 +37,36 @@ describe('PasswordStatusbarDirective', () => {
   it('adds a three-segment status bar right after the input', () => {
     const meter = input.nextElementSibling as HTMLElement;
     expect(meter.tagName).toBe('APP-STRENGTH-METER');
-    expect(meter.querySelectorAll('.statusbar > .statusbar__item').length).toBe(3);
-    expect(itemClasses()).toEqual(['', '', '']);
+    expect(meter.querySelectorAll('.strength-meter__bar > .strength-meter__segment').length).toBe(
+      3
+    );
+    expect(bar()).toEqual(['empty', 0]);
   });
 
   it('marks all segments as short for fewer than 8 characters', () => {
     type('ab1!');
-    expect(itemClasses()).toEqual([
-      'statusbar__item--short',
-      'statusbar__item--short',
-      'statusbar__item--short',
-    ]);
+    expect(bar()).toEqual(['short', 3]);
   });
 
-  it('shows easy, medium and strong passwords with 1, 2 and 3 coloured segments', () => {
+  it('shows weak, medium and strong passwords with 1, 2 and 3 coloured segments', () => {
     type('bluelamp');
-    expect(itemClasses()).toEqual(['statusbar__item--easy', '', '']);
+    expect(bar()).toEqual(['weak', 1]);
 
     type('blue4827');
-    expect(itemClasses()).toEqual(['statusbar__item--medium', 'statusbar__item--medium', '']);
+    expect(bar()).toEqual(['medium', 2]);
 
     type('blue-4827-lamp');
-    expect(itemClasses()).toEqual([
-      'statusbar__item--strong',
-      'statusbar__item--strong',
-      'statusbar__item--strong',
-    ]);
+    expect(bar()).toEqual(['strong', 3]);
   });
 
   it('resets all segments when the input is cleared', () => {
     type('blue-4827-lamp');
     type('');
-    expect(itemClasses()).toEqual(['', '', '']);
+    expect(bar()).toEqual(['empty', 0]);
   });
 
   it('describes the strength in text through a polite live region linked to the input', () => {
-    const label = fixture.nativeElement.querySelector('.statusbar__label') as HTMLElement;
+    const label = fixture.nativeElement.querySelector('.strength-meter__label') as HTMLElement;
     expect(label.getAttribute('aria-live')).toBe('polite');
     expect(input.getAttribute('aria-describedby')).toBe(label.id);
     expect(label.textContent).toBe('');
@@ -110,7 +106,7 @@ describe('PasswordStatusbarDirective with a form control', () => {
     const root: HTMLElement = fixture.nativeElement;
     const label = () => {
       fixture.detectChanges();
-      return root.querySelector('.statusbar__label')?.textContent;
+      return root.querySelector('.strength-meter__label')?.textContent;
     };
     return { host: fixture.componentInstance, root, label };
   };
@@ -155,7 +151,7 @@ describe('PasswordStatusbarDirective without a bound control', () => {
     const fixture = TestBed.createComponent(PrefilledHostComponent);
     fixture.detectChanges();
     fixture.detectChanges();
-    const labels = fixture.nativeElement.querySelectorAll('.statusbar__label');
+    const labels = fixture.nativeElement.querySelectorAll('.strength-meter__label');
     expect(labels.length).toBe(1);
     expect(labels[0].textContent).toBe('Medium: add symbols');
   });

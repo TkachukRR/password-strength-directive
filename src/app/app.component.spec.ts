@@ -7,7 +7,7 @@ describe('AppComponent', () => {
     fixture.detectChanges();
     const root: HTMLElement = fixture.nativeElement;
     expect(root.querySelector('app-input-password input[type="password"]')).not.toBeNull();
-    expect(root.querySelectorAll('.statusbar__item').length).toBe(3);
+    expect(root.querySelectorAll('.strength-meter__segment').length).toBe(3);
     expect(root.querySelector('pre')?.textContent).toContain('*appPasswordStatusbar="password"');
   });
 });

@@ -12,9 +12,7 @@ describe('InputPasswordComponent', () => {
       fixture.detectChanges();
     };
     const coloured = () =>
-      Array.from(fixture.nativeElement.querySelectorAll('.statusbar__item')).filter(item =>
-        (item as Element).className.includes('--')
-      ).length;
+      fixture.nativeElement.querySelectorAll('.strength-meter__segment--filled').length;
     return { fixture, input, type, coloured };
   }
 
@@ -47,7 +45,7 @@ describe('InputPasswordComponent', () => {
     const click = (text: string) => {
       [...root.querySelectorAll('button')].find(b => b.textContent?.trim() === text)!.click();
       fixture.detectChanges();
-      return root.querySelector('.statusbar__label')?.textContent;
+      return root.querySelector('.strength-meter__label')?.textContent;
     };
 
     expect(click('P@ssw0rd!')).toContain('Weak');
