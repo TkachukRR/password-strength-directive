@@ -1,0 +1,37 @@
+:host {
+  display: block;
+}
+
+.statusbar {
+  padding: 2px;
+  height: 4px;
+  display: flex;
+  gap: 2px;
+}
+
+.statusbar__item {
+  height: 100%;
+  width: 100%;
+  background-color: grey;
+  border-radius: 4px;
+
+  &--short,
+  &--easy {
+    background-color: red;
+  }
+
+  // Amber instead of yellow: yellow had 1.07:1 contrast on white (WCAG 1.4.11 needs 3:1).
+  &--medium {
+    background-color: #b7791f;
+  }
+
+  &--strong {
+    background-color: green;
+  }
+}
+
+.statusbar__label {
+  display: block;
+  min-height: 1.25em;
+  font-size: 0.875rem;
+}

@@ -1,0 +1,13 @@
+<div class="statusbar">
+  @for (modifier of segments(); track $index) {
+    <div [class]="'statusbar__item ' + modifier"></div>
+  }
+</div>
+<!-- A polite live region, so screen readers announce the strength without the colours. -->
+<span
+  class="statusbar__label"
+  aria-live="polite"
+  [id]="labelId()"
+  [attr.data-status]="rating().strength"
+  >{{ rating().hint }}</span
+>

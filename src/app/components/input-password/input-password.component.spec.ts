@@ -4,12 +4,12 @@ import { InputPasswordComponent } from './input-password.component';
 describe('InputPasswordComponent', () => {
   function setup() {
     const fixture = TestBed.createComponent(InputPasswordComponent);
-    document.body.appendChild(fixture.nativeElement);
     fixture.detectChanges();
     const input: HTMLInputElement = fixture.nativeElement.querySelector('#password');
     const type = (value: string) => {
       input.value = value;
       input.dispatchEvent(new Event('input'));
+      fixture.detectChanges();
     };
     const coloured = () =>
       Array.from(fixture.nativeElement.querySelectorAll('.statusbar__item')).filter(item =>
@@ -17,8 +17,6 @@ describe('InputPasswordComponent', () => {
       ).length;
     return { fixture, input, type, coloured };
   }
-
-  afterEach(() => document.body.replaceChildren());
 
   it('keeps the password input bound to the form control', () => {
     const { fixture, type } = setup();

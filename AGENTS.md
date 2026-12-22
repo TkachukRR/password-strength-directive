@@ -25,7 +25,7 @@ Keep it a small, focused demo. No routing, SSR, i18n or new runtime dependencies
 
 - Standalone components and directives, `inject()` instead of constructor injection, no `NgModule`, no zone.js.
 - Templates in `.html`, styles in `.scss` (ESLint enforces it).
-- DOM work in the directive goes through `Renderer2`.
+- DOM work in the directive goes through `Renderer2`. The bar itself is a component (`StrengthMeterComponent`).
 - Prefer the simplest solution; no abstractions "for the future".
 
 ## 5. Checks (run for every code change)
