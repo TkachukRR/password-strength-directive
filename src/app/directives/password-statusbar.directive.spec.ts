@@ -1,5 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { PasswordStatusbarDirective } from './password-statusbar.directive';
 
 @Component({
@@ -15,29 +16,26 @@ describe('PasswordStatusbarDirective', () => {
   function type(value: string): void {
     input.value = value;
     input.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
   }
 
   function itemClasses(): string[] {
     const items = Array.from(
       fixture.nativeElement.querySelectorAll('.statusbar__item')
     ) as HTMLElement[];
-    return items.map(item => item.className.replace('statusbar__item', '').trim());
+    return items.map(item => item.className.replace(/^statusbar__item\b(?!--)/, '').trim());
   }
 
   beforeEach(() => {
     fixture = TestBed.createComponent(HostComponent);
-    // The directive looks the input up in the document, so the host must be attached.
-    document.body.appendChild(fixture.nativeElement);
     fixture.detectChanges();
     input = fixture.nativeElement.querySelector('input[type="password"]');
   });
 
-  afterEach(() => fixture.nativeElement.remove());
-
-  it('renders the input inside a wrapper together with a three-segment status bar', () => {
-    const wrapper = input.parentElement as HTMLElement;
-    expect(wrapper.tagName).toBe('SPAN');
-    expect(wrapper.querySelectorAll('.statusbar > .statusbar__item').length).toBe(3);
+  it('adds a three-segment status bar right after the input', () => {
+    const meter = input.nextElementSibling as HTMLElement;
+    expect(meter.tagName).toBe('APP-STRENGTH-METER');
+    expect(meter.querySelectorAll('.statusbar > .statusbar__item').length).toBe(3);
     expect(itemClasses()).toEqual(['', '', '']);
   });
 
@@ -81,11 +79,84 @@ describe('PasswordStatusbarDirective', () => {
     expect(label.textContent).toBe('Too short: use at least 8 characters');
     type('abcdefgh');
     expect(label.textContent).toBe('Weak: add digits or symbols');
+    type('12345678');
+    expect(label.textContent).toBe('Weak: add letters or symbols');
     type('abcd1234');
-    expect(label.textContent).toBe('Medium: use letters, digits and symbols together');
+    expect(label.textContent).toBe('Medium: add symbols');
     type('abc123!@');
     expect(label.textContent).toBe('Strong');
     type('');
     expect(label.textContent).toBe('');
+  });
+});
+
+@Component({
+  imports: [PasswordStatusbarDirective, ReactiveFormsModule],
+  template: `
+    @if (visible()) {
+      <input type="password" [formControl]="control()" *appPasswordStatusbar="control()" />
+    }
+  `,
+})
+class FormHostComponent {
+  control = signal(new FormControl('abcdefgh'));
+  visible = signal(true);
+}
+
+describe('PasswordStatusbarDirective with a form control', () => {
+  const setup = () => {
+    const fixture = TestBed.createComponent(FormHostComponent);
+    fixture.detectChanges();
+    const root: HTMLElement = fixture.nativeElement;
+    const label = () => {
+      fixture.detectChanges();
+      return root.querySelector('.statusbar__label')?.textContent;
+    };
+    return { host: fixture.componentInstance, root, label };
+  };
+
+  it('shows the initial value and follows setValue and reset', () => {
+    const { host, label } = setup();
+    expect(label()).toBe('Weak: add digits or symbols');
+    host.control().setValue('abcd1234');
+    expect(label()).toBe('Medium: add symbols');
+    host.control().reset();
+    expect(label()).toBe('');
+  });
+
+  it('switches to another control and stops following the old one', () => {
+    const { host, label } = setup();
+    const old = host.control();
+    host.control.set(new FormControl('ab'));
+    expect(label()).toBe('Too short: use at least 8 characters');
+    old.setValue('abcd1234');
+    expect(label()).toBe('Too short: use at least 8 characters');
+  });
+
+  it('removes the bar together with the input', () => {
+    const { host, root, label } = setup();
+    host.visible.set(false);
+    expect(label()).toBeUndefined();
+    expect(root.querySelector('app-strength-meter, input')).toBeNull();
+  });
+});
+
+@Component({
+  imports: [PasswordStatusbarDirective, ReactiveFormsModule],
+  template: `<div><input type="password" [formControl]="control" *appPasswordStatusbar /></div>
+    <input type="text" *appPasswordStatusbar />`,
+})
+class PrefilledHostComponent {
+  control = new FormControl('abcd1234');
+}
+
+describe('PasswordStatusbarDirective without a bound control', () => {
+  it('rates a value that is already in the input and skips other input types', () => {
+    const fixture = TestBed.createComponent(PrefilledHostComponent);
+    fixture.detectChanges();
+    fixture.detectChanges();
+    const labels = fixture.nativeElement.querySelectorAll('.statusbar__label');
+    expect(labels.length).toBe(1);
+    expect(labels[0].textContent).toBe('Medium: add symbols');
   });
 });

@@ -8,9 +8,9 @@
 
 ## Features
 
-- **Drop-in structural directive.** Put `*appPasswordStatusbar` on any `<input type="password">`. The directive wraps the input and adds the status bar next to it.
-- **Live strength check.** The bar updates on every `input` event.
-- **Strength in words.** A text under the bar says what the bar shows and what to add ("Too short: use at least 8 characters", "Weak: add digits or symbols", "Medium: use letters, digits and symbols together", "Strong"). It is a polite `aria-live` region linked to the input with `aria-describedby`, so screen readers announce it and the strength does not depend on colour alone.
+- **Drop-in structural directive.** Put `*appPasswordStatusbar` on any `<input type="password">`. The directive adds the status bar after it, with its own styles, and removes it together with the input.
+- **Live strength check.** The bar follows typing. With `*appPasswordStatusbar="control"` it also follows `setValue` and `reset` of the form control.
+- **Strength in words.** A text under the bar says what the bar shows and what to add ("Too short: use at least 8 characters", "Weak: add digits or symbols", "Medium: add symbols", "Strong"); it names only the groups that are missing. It is a polite `aria-live` region linked to the input with `aria-describedby`, so screen readers announce it and the strength does not depend on colour alone.
 - **Strength rules:**
 
   | Input | Status bar |
@@ -22,9 +22,8 @@
   | Letters + digits + symbols | All 3 segments green (strong) |
 
 - **Letters of any alphabet** count as letters (Latin, Ukrainian, Polish and others), and spaces count as symbols.
-- **DOM work through `Renderer2`**, with dependencies injected via `inject()`, as a standalone directive.
+- **Signals.** The password is a signal and the rating is `computed`; the directive passes it to a small meter component with `inputBinding`.
 - **Zoneless.** The app runs without zone.js, with OnPush change detection (the Angular 22 default).
-- **Works with Reactive Forms.** The demo binds the input to a `FormControl`.
 - **Several inputs on one page.** Each input gets its own status bar, and typing updates only that bar.
 
 ## Problems and solutions
@@ -38,14 +37,19 @@ The directive was written in November 2023 on Angular 17. These problems were fo
 | Angular 17 with zone.js and Karma, no linter, no CI. | Angular 22, zoneless, Vitest, ESLint, Prettier, commitlint, gitleaks and the production build in CI. |
 | The strength was shown only by colour, and the yellow segments had 1.07:1 contrast on white. | A text under the bar in a polite `aria-live` region, linked with `aria-describedby`; amber segments (3.64:1) ([ADR 0003](docs/adr/0003-strength-in-words.md)). |
 | Lighthouse accessibility 0.95 and SEO 0.90: no `main` landmark, no meta description. | Both added: accessibility, SEO, performance and best practices all 1.00; pa11y WCAG 2.2 AA passes with an empty and a typed password. |
-| Coverage counted only the files the tests imported, with an 80% gate. | Coverage over every file in `src/app`, 30 tests, 97.4% statements, 90% gate in CI. |
+| The bar had styles only inside the demo component, and it ignored `setValue` and `reset` of the form control. | A meter component with its own styles and an optional control binding ([ADR 0004](docs/adr/0004-meter-component-and-control-binding.md)). |
+| The hint for `12345678` was "add digits or symbols". | The hint names only the missing groups. |
+| Coverage counted only the files the tests imported, with an 80% gate. | Coverage over every file in `src/app`, 34 tests, 98.9% statements, 90% gate in CI. |
 
 ## Usage
 
 ```html
-<label for="password">Password:
-  <input id="password" type="password" [formControl]="inputPassword" *appPasswordStatusbar>
-</label>
+<!-- follows typing -->
+<label for="password">Password</label>
+<input id="password" type="password" *appPasswordStatusbar>
+
+<!-- also follows setValue() and reset() -->
+<input id="password" type="password" [formControl]="password" *appPasswordStatusbar="password">
 ```
 
 ## Tech stack
@@ -89,9 +93,10 @@ npm run audit:a11y         # pa11y; serve the build on :8080 first
 src/app/
 ├── directives/password-statusbar.directive.ts      # the directive
 ├── directives/*.spec.ts                           # directive tests
+├── components/strength-meter/                      # the bar and the text
 ├── components/input-password/                      # demo component (+ tests)
 ├── utils/password-strength.ts                      # strength rules (+ unit tests)
-└── enums/                                          # InputStatus, PasswordStrength
+└── enums/                                          # PasswordStrength
 ```
 
 ## Architecture decisions
@@ -99,6 +104,7 @@ src/app/
 - [0001 Count Unicode character groups](docs/adr/0001-unicode-character-groups.md)
 - [0002 Take the input from the directive's own view](docs/adr/0002-input-from-own-view.md)
 - [0003 Show the strength in words, not only in colour](docs/adr/0003-strength-in-words.md)
+- [0004 A meter component, and an optional form control binding](docs/adr/0004-meter-component-and-control-binding.md)
 
 ## License
 

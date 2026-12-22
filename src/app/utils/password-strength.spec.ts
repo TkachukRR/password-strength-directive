@@ -1,7 +1,7 @@
 import { PasswordStrength } from '../enums/password-strength';
-import { getPasswordStrength } from './password-strength';
+import { ratePassword } from './password-strength';
 
-describe('getPasswordStrength', () => {
+describe('ratePassword', () => {
   const cases: [string, PasswordStrength][] = [
     ['abcdefgh', PasswordStrength.easy],
     ['абвгдеєж', PasswordStrength.easy],
@@ -20,11 +20,16 @@ describe('getPasswordStrength', () => {
 
   cases.forEach(([password, expected]) => {
     it(`rates "${password}" as ${expected}`, () => {
-      expect(getPasswordStrength(password)).toBe(expected);
+      expect(ratePassword(password).strength).toBe(expected);
     });
   });
 
-  it('returns unregistered for an empty string', () => {
-    expect(getPasswordStrength('')).toBe(PasswordStrength.unregistered);
+  it('says what is missing', () => {
+    expect(ratePassword('')).toEqual({ strength: PasswordStrength.empty, hint: '' });
+    expect(ratePassword('ab1!').hint).toBe('Too short: use at least 8 characters');
+    expect(ratePassword('12345678').hint).toBe('Weak: add letters or symbols');
+    expect(ratePassword('1234!@#$').hint).toBe('Medium: add letters');
+    expect(ratePassword('Їжак2024').hint).toBe('Medium: add symbols');
+    expect(ratePassword('Їжак2024!!').hint).toBe('Strong');
   });
 });

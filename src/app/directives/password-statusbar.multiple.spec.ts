@@ -19,6 +19,7 @@ describe('PasswordStatusbarDirective with several inputs on one page', () => {
     const input = root.querySelector<HTMLInputElement>(`#${id}`)!;
     input.value = value;
     input.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
   };
   const itemsOf = (id: string) =>
     Array.from(root.querySelector(`#${id}`)!.parentElement!.querySelectorAll('.statusbar__item'));
