@@ -33,8 +33,8 @@ describe('InputPasswordComponent', () => {
   it.each([
     ['zażółćgęśl', 1],
     ['Їжак2024', 2],
-    ['пароль 123', 3],
-    ['Zażółć123!', 3],
+    ['фіалка у лісі 42', 3],
+    ['Zażółć gęślą 85', 3],
   ])('colours %s with %i segment(s) when letters are not Latin', (password, segments) => {
     const { type, coloured } = setup();
     type(password);

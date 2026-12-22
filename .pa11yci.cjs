@@ -19,6 +19,6 @@ module.exports = {
   urls: [
     `${base}/`,
     // A typed password: the coloured segments and the strength text.
-    { url: `${base}/`, actions: ['set field #password to abcd1234'] },
+    { url: `${base}/`, actions: ['set field #password to blue4827'] },
   ],
 };

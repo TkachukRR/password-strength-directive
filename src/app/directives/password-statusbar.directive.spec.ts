@@ -49,13 +49,13 @@ describe('PasswordStatusbarDirective', () => {
   });
 
   it('shows easy, medium and strong passwords with 1, 2 and 3 coloured segments', () => {
-    type('abcdefgh');
+    type('bluelamp');
     expect(itemClasses()).toEqual(['statusbar__item--easy', '', '']);
 
-    type('abcd1234');
+    type('blue4827');
     expect(itemClasses()).toEqual(['statusbar__item--medium', 'statusbar__item--medium', '']);
 
-    type('abc123!@');
+    type('blue-4827-lamp');
     expect(itemClasses()).toEqual([
       'statusbar__item--strong',
       'statusbar__item--strong',
@@ -64,7 +64,7 @@ describe('PasswordStatusbarDirective', () => {
   });
 
   it('resets all segments when the input is cleared', () => {
-    type('abc123!@');
+    type('blue-4827-lamp');
     type('');
     expect(itemClasses()).toEqual(['', '', '']);
   });
@@ -77,13 +77,13 @@ describe('PasswordStatusbarDirective', () => {
 
     type('ab1!');
     expect(label.textContent).toBe('Too short: use at least 8 characters');
-    type('abcdefgh');
+    type('bluelamp');
     expect(label.textContent).toBe('Weak: add digits or symbols');
-    type('12345678');
+    type('82640973');
     expect(label.textContent).toBe('Weak: add letters or symbols');
-    type('abcd1234');
+    type('blue4827');
     expect(label.textContent).toBe('Medium: add symbols');
-    type('abc123!@');
+    type('blue-4827-lamp');
     expect(label.textContent).toBe('Strong');
     type('');
     expect(label.textContent).toBe('');
@@ -99,7 +99,7 @@ describe('PasswordStatusbarDirective', () => {
   `,
 })
 class FormHostComponent {
-  control = signal(new FormControl('abcdefgh'));
+  control = signal(new FormControl('bluelamp'));
   visible = signal(true);
 }
 
@@ -118,7 +118,7 @@ describe('PasswordStatusbarDirective with a form control', () => {
   it('shows the initial value and follows setValue and reset', () => {
     const { host, label } = setup();
     expect(label()).toBe('Weak: add digits or symbols');
-    host.control().setValue('abcd1234');
+    host.control().setValue('blue4827');
     expect(label()).toBe('Medium: add symbols');
     host.control().reset();
     expect(label()).toBe('');
@@ -129,7 +129,7 @@ describe('PasswordStatusbarDirective with a form control', () => {
     const old = host.control();
     host.control.set(new FormControl('ab'));
     expect(label()).toBe('Too short: use at least 8 characters');
-    old.setValue('abcd1234');
+    old.setValue('blue4827');
     expect(label()).toBe('Too short: use at least 8 characters');
   });
 
@@ -147,7 +147,7 @@ describe('PasswordStatusbarDirective with a form control', () => {
     <input type="text" *appPasswordStatusbar />`,
 })
 class PrefilledHostComponent {
-  control = new FormControl('abcd1234');
+  control = new FormControl('blue4827');
 }
 
 describe('PasswordStatusbarDirective without a bound control', () => {
